@@ -1,4 +1,4 @@
-from linked_list import Node
+from src.linked_list import Node
 
 class CardQueue:
     def __init__(self):
