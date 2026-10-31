@@ -6,7 +6,7 @@ from src.moves import generate_moves
 MAX_DEPTH = 4
 MAX_NODES = 1500
 BRANCH_LIMIT = 20
-
+DEAD_NODE_LIMIT = 4000
 
 class _Node:
     def __init__(self, game, depth, first_move):
@@ -118,4 +118,49 @@ def is_stuck(game):
             return False
         if not g.draw():
             break
+    return True
+
+def progress_marks(g):
+    """(cards on foundation, face-down cards on tableau)"""
+    found = 0
+    for suit in Card.SUITS:
+        found += g.foundation.piles.get(suit).size()
+    down = 0
+    for i in range(7):
+        cur = g.tableau.piles[i].head
+        while cur:
+            if not cur.data.face_up:
+                down += 1
+            cur = cur.next
+    return found, down
+
+
+def is_dead(game):
+    """True if no sequence of moves can reach a foundation or flip a card."""
+    if game.is_won():
+        return False
+    start = game.copy()
+    f0, d0 = progress_marks(start)
+    visited = HashMap(4093)
+    visited.put(state_key(start), True)
+    queue = CardQueue()
+    queue.enqueue(start)
+    seen = 1
+    while not queue.is_empty():
+        g = queue.dequeue()
+        moves = generate_moves(g)
+        for i in range(len(moves)):
+            child = g.copy()
+            child.apply(moves.get(i))
+            f, d = progress_marks(child)
+            if f > f0 or d < d0:
+                return False
+            key = state_key(child)
+            if visited.get(key) is not None:
+                continue
+            visited.put(key, True)
+            seen += 1
+            if seen > DEAD_NODE_LIMIT:
+                return False             
+            queue.enqueue(child)
     return True
