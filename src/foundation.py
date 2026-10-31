@@ -4,7 +4,7 @@ from src.hashmap import HashMap
 
 class Foundation:
     def __init__(self):
-        self.piles = HashMap()                       # suit -> Stack
+        self.piles = HashMap()                       
         for suit in Card.SUITS:
             self.piles.put(suit, Stack())
 

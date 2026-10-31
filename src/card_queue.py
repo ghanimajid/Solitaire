@@ -27,3 +27,11 @@ class CardQueue:
 
     def is_empty(self):
         return self.size == 0
+
+    def push_front(self, data):
+        node = Node(data)
+        node.next = self.front
+        self.front = node
+        if self.rear is None:
+            self.rear = node
+        self.size += 1

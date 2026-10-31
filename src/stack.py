@@ -18,3 +18,6 @@ class Stack:
 
     def size(self):
         return self._items.size()
+    
+    def get_at(self, i):
+        return self._items.get(i)

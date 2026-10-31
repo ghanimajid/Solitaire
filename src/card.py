@@ -25,3 +25,6 @@ class Card:
 
     def __repr__(self):
         return f"Card({self.suit}, {self.rank}, {self.face_up})"
+
+    def copy(self):
+        return Card(self.suit, self.rank, self.face_up)
