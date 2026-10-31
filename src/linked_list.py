@@ -33,3 +33,41 @@ class LinkedList:
         self.size -= 1
         return data
 
+    def peek(self):                      # top card 
+        return self.tail.data if self.tail else None
+
+    def get_at(self, index):             # card at position index (0 = bottom)
+        cur = self.head
+        for _ in range(index):
+            cur = cur.next
+        return cur.data
+
+    def split_from(self, index):         # detach cards from index to end, return them as a new list
+        if index < 0 or index >= self.size:
+            return None
+        run = LinkedList()
+        if index == 0:
+            run.head, run.tail = self.head, self.tail
+            self.head = self.tail = None
+        else:
+            prev = self.head
+            for _ in range(index - 1):
+                prev = prev.next
+            run.head, run.tail = prev.next, self.tail
+            prev.next = None
+            self.tail = prev
+        run.size = self.size - index
+        self.size = index
+        return run
+
+    def extend(self, other):             # attach another list to the end
+        if other.head is None:
+            return
+        if self.head is None:
+            self.head = other.head
+        else:
+            self.tail.next = other.head
+        self.tail = other.tail
+        self.size += other.size
+        other.head = other.tail = None
+        other.size = 0

@@ -11,6 +11,10 @@ class Card:
     def color(self):
         return "red" if self.suit in ("Hearts", "Diamonds") else "black"
 
+    @property
+    def key(self):
+        return f"{self.rank}-{self.suit}"
+    
     def flip(self):
         self.face_up = not self.face_up
 

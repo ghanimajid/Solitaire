@@ -1,18 +1,20 @@
+from src.array_list import ArrayList
+
 class Stack:
     def __init__(self):
-        self._items = []
+        self._items = ArrayList()
 
     def push(self, item):
         self._items.append(item)
 
     def pop(self):
-        return self._items.pop() if self._items else None
+        return self._items.pop()
 
     def peek(self):
-        return self._items[-1] if self._items else None
+        return self._items.get(self._items.size() - 1)
 
     def is_empty(self):
-        return len(self._items) == 0
+        return self._items.is_empty()
 
     def size(self):
-        return len(self._items)
+        return self._items.size()

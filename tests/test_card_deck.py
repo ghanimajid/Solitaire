@@ -1,11 +1,15 @@
 import unittest
 from src.deck import Deck
+from src.hashmap import HashMap
 
 class TestDeck(unittest.TestCase):
     def test_has_52_unique_cards(self):
         deck = Deck()
         self.assertEqual(len(deck), 52)
-        self.assertEqual(len({(c.suit, c.rank) for c in deck.cards}), 52)
+        seen = HashMap()
+        for i in range(52):
+            seen.put(deck.cards.get(i).key, True)
+        self.assertEqual(seen.size, 52)
 
     def test_shuffle_keeps_cards(self):
         deck = Deck()
