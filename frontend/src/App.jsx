@@ -34,14 +34,65 @@ const Btn = p => (
   <button {...p} className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-medium disabled:opacity-40 disabled:hover:bg-white/15" />
 )
 
-function Modal({ title, children }) {
+function Modal({ title, children, onClose }) {
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className="bg-slate-800 text-white rounded-2xl p-8 text-center space-y-4 shadow-2xl">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()}
+        className="bg-slate-800 text-white rounded-2xl p-8 text-center space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
         <h2 className="text-3xl font-bold">{title}</h2>
         {children}
+        {onClose && <Btn onClick={onClose}>Close</Btn>}
       </div>
     </div>
+  )
+}
+
+function StatsModal({ st, onClose }) {
+  const dash = (v, f = x => x) => (v ? f(v) : '—')
+  return (
+    <Modal title="Statistics" onClose={onClose}>
+      <p>
+        Played <b>{st.played}</b> · Won <b>{st.won}</b> · Win rate <b>{st.winRate}%</b> ·
+        Avg win time <b>{dash(st.avgWinTime, fmt)}</b>
+      </p>
+      <table className="mx-auto text-sm">
+        <thead className="text-white/60">
+          <tr><th className="px-3">Mode</th><th className="px-3">Best score</th><th className="px-3">Best time</th><th className="px-3">Fewest moves</th></tr>
+        </thead>
+        <tbody>
+          {[['Draw 1', st.modes.draw1], ['Draw 3', st.modes.draw3]].map(([name, m]) => (
+            <tr key={name}>
+              <td className="px-3 py-1">{name}</td>
+              <td className="px-3">{dash(m.bestScore)}</td>
+              <td className="px-3">{dash(m.bestTime, fmt)}</td>
+              <td className="px-3">{dash(m.fewestMoves)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3 className="text-xl font-semibold pt-2">Leaderboard</h3>
+      {st.leaderboard.length === 0 ? (
+        <p className="text-white/60 text-sm">No wins yet. Win a game to get on the board.</p>
+      ) : (
+        <table className="mx-auto text-sm">
+          <thead className="text-white/60">
+            <tr><th className="px-3">#</th><th className="px-3">Score</th><th className="px-3">Time</th><th className="px-3">Moves</th><th className="px-3">Mode</th><th className="px-3">Deal</th></tr>
+          </thead>
+          <tbody>
+            {st.leaderboard.map((e, i) => (
+              <tr key={i}>
+                <td className="px-3 py-0.5">{i + 1}</td>
+                <td className="px-3">{e.score}</td>
+                <td className="px-3">{fmt(e.elapsed)}</td>
+                <td className="px-3">{e.moves}</td>
+                <td className="px-3">Draw {e.drawCount}</td>
+                <td className="px-3 text-white/60">#{e.seed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Modal>
   )
 }
 
@@ -49,6 +100,7 @@ export default function App() {
   const [s, setS] = useState(null)
   const [msg, setMsg] = useState('')
   const [hint, setHint] = useState(null)
+  const [stats, setStats] = useState(null)
   const drag = useRef(null)
 
   const act = async (path, body) => {
@@ -62,6 +114,7 @@ export default function App() {
     setMsg(r.message || '')
     setHint(r.hint ?? null)
   }
+  const openStats = async () => setStats(await call('stats', null, 'GET'))
   const drop = to => e => {
     e.preventDefault()
     if (drag.current) act('move', { from: drag.current, to })
@@ -102,6 +155,7 @@ export default function App() {
           <option className="text-black" value={1}>Draw 1</option>
           <option className="text-black" value={3}>Draw 3</option>
         </select>
+        <Btn onClick={openStats}>Stats</Btn>
         <Btn onClick={() => act('new-game', {})}>New game</Btn>
       </div>
       <p className="max-w-5xl mx-auto h-6 text-yellow-200 text-sm">{msg}</p>
@@ -167,7 +221,10 @@ export default function App() {
       {s.won && (
         <Modal title="🎉 You won!">
           <p>Score <b>{s.finalScore}</b> · Time <b>{fmt(s.elapsed)}</b> · Moves <b>{s.moves}</b></p>
-          <Btn onClick={() => act('new-game', {})}>Play again</Btn>
+          <div className="flex gap-2 justify-center">
+            <Btn onClick={openStats}>Stats</Btn>
+            <Btn onClick={() => act('new-game', {})}>Play again</Btn>
+          </div>
         </Modal>
       )}
       {s.stuck && !s.won && (
@@ -180,6 +237,7 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {stats && <StatsModal st={stats} onClose={() => setStats(null)} />}
     </div>
   )
 }
